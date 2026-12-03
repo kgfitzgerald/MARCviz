@@ -116,6 +116,41 @@ marc_config <- function(
   validate_marc_config(config)
 }
 
+# no export, just so that left/right has good caller environments on error
+background_rect <- function(
+    xmin,
+    xmax,
+    ymin,
+    ymax,
+    alpha,
+    fill,
+    ...,
+    call = rlang::caller_env()
+) {
+  reserved <- intersect(...names(), "geom")
+  if (length(reserved) > 0) {
+    cli::cli_abort(
+      message = c(
+        "Can't supply {.arg {reserved}} in {.arg ...}.",
+        "i" = "{.arg geom} for {.fn ggplot2::annotate} is set internally."
+      ),
+      class = "marcviz_background_reserved_arg",
+      call = call
+    )
+  }
+  
+  ggplot2::annotate(
+    geom = "rect",
+    xmin = xmin,
+    xmax = xmax,
+    ymin = ymin,
+    ymax = ymax,
+    alpha = alpha,
+    fill = fill,
+    ...
+  )
+}
+
 #' Default Left and Right Background
 #' @rdname default_left_background
 #' 
@@ -199,19 +234,7 @@ default_left_background <- function(
     fill = "red",
     ...
 ) {
-  reserved <- intersect(...names(), "geom")
-  if (length(reserved) > 0) {
-    cli::cli_abort(
-      message = c(
-        "Can't supply {.arg {reserved}} to {.fn default_left_background}.",
-        "i" = "{.arg geom} for {.fn ggplot2::annotate} is set internally."
-      ),
-      class = "marcviz_left_background_reserved_arg"
-    )
-  }
-  
-  ggplot2::annotate(
-    geom = "rect",
+  background_rect(
     xmin = xmin,
     xmax = xmax,
     ymin = ymin,
@@ -233,19 +256,7 @@ default_right_background <- function(
     fill = "blue",
     ...
 ) {
-  reserved <- intersect(...names(), "geom")
-  if (length(reserved) > 0) {
-    cli::cli_abort(
-      message = c(
-        "Can't supply {.arg {reserved}} to {.fn default_right_background}.",
-        "i" = "{.arg geom} for {.fn ggplot2::annotate} is set internally."
-      ),
-      class = "marcviz_right_background_reserved_arg"
-    )
-  }
-  
-  ggplot2::annotate(
-    geom = "rect",
+  background_rect(
     xmin = xmin,
     xmax = xmax,
     ymin = ymin,
@@ -285,8 +296,19 @@ default_left_label <- function(
     hjust = "center",
     ...
 ) {
+  reserved <- intersect(...names(), "geom")
+  if (length(reserved) > 0) {
+    cli::cli_abort(
+      message = c(
+        "Can't supply {.arg {reserved}} to {.fn default_left_label}.",
+        "i" = "{.arg geom} for {.fn ggpp::annotate} is set internally."
+      ),
+      class = "marcviz_left_label_reserved_arg"
+    )
+  }
+  
   ggpp::annotate(
-    "label_npc",
+    geom = "label_npc",
     label = label,
     npcx = npcx,
     npcy = npcy,
@@ -302,8 +324,19 @@ default_right_label <- function(
     hjust = "center",
     ...
 ) {
+  reserved <- intersect(...names(), "geom")
+  if (length(reserved) > 0) {
+    cli::cli_abort(
+      message = c(
+        "Can't supply {.arg {reserved}} to {.fn default_right_label}.",
+        "i" = "{.arg geom} for {.fn ggpp::annotate} is set internally."
+      ),
+      class = "marcviz_right_label_reserved_arg"
+    )
+  }
+  
   ggpp::annotate(
-    "label_npc",
+    geom = "label_npc",
     label = label,
     npcx = npcx,
     npcy = npcy,
