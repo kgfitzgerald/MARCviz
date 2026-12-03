@@ -24,6 +24,8 @@
 
 \item{show_study_labels}{TRUE/FALSE indicator for whether to display study labels (default = FALSE)}
 
+\item{show_dot_annotation}{= TRUE/FALSE indicator for whether to display dot annotation (default = TRUE)}
+
 \item{seed}{integer used to set random seed before randomizing rows (optional)}
 
 \item{x_limits}{vector of x-axis limits c(xmin, xmax) to be used in plotting (optional)}

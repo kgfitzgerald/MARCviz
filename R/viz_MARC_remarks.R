@@ -699,7 +699,7 @@ viz_MARC <- function(
         color = dot_color
       ) +
       # add the explanatory annotation for interpreting the summary
-      geom_textbox(
+      ggtext::geom_textbox(
         x = summary_data$d_j,
         y = y_limits_rect[1] * .96,
         label = paste0(
@@ -734,11 +734,11 @@ viz_MARC <- function(
       rel_heights = c(0.4, 0.6)
     )
   } else {
-    top <- ggplot(MA_data) +
+    top <- ggplot2::ggplot(MA_data) +
       # remove axes and superfluous grids
-      theme_light(base_line_size = .1, base_family = font_type) +
+      ggplot2::theme_light(base_line_size = .1, base_family = font_type) +
       #create red/blue shading to distinguish negative/positive SMD regions
-      geom_vline(xintercept = 0, alpha = 0.3) +
+      ggplot2::geom_vline(xintercept = 0, alpha = 0.3) +
       ggplot2::annotate(
         "rect",
         xmin = -Inf,
@@ -772,7 +772,7 @@ viz_MARC <- function(
         size = font_sizes[2] * 5 / 14,
         family = font_type
       ) +
-      labs(title = "SUMMARY OF THE EVIDENCE") +
+      ggplot2::labs(title = "SUMMARY OF THE EVIDENCE") +
       # add the cloud dots
       ggdist::stat_dots(
         data = tibble::tibble(
@@ -790,7 +790,7 @@ viz_MARC <- function(
         color = dot_color
       ) +
       # add the explanatory annotation for interpreting the summary
-      geom_textbox(
+      ggtext::geom_textbox(
         x = summary_data$d_j,
         y = y_limits_rect[2] * 1.25,
         label = paste0(
@@ -811,13 +811,13 @@ viz_MARC <- function(
         fill = "white",
         width = ggplot2::unit(textbox_width, "inches")
       ) +
-      scale_x_continuous(
+      ggplot2::scale_x_continuous(
         "Standardized Mean Difference (SMD)",
         limits = c(xmin, xmax),
         breaks = round(seq(xmin, xmax, 0.2), 1)
       ) +
       # set x-axis label
-      xlab("Standardized Mean Difference (SMD)") +
+      ggplot2::xlab("Standardized Mean Difference (SMD)") +
       # create labels to aid in interpretation of x-axis (SMD)
       ggplot2::annotate(
         "label",
@@ -839,15 +839,15 @@ viz_MARC <- function(
         y = 0.6,
         size = font_sizes[4] * 5 / 14
       ) +
-      theme(
-        axis.title.y = element_blank(),
-        axis.text.y = element_blank(),
-        axis.ticks.y = element_blank(),
-        panel.grid.major = element_blank(),
-        panel.grid.minor = element_blank(),
-        axis.text.x = element_text(size = 12),
-        axis.title = element_text(size = 12),
-        plot.margin = margin(
+      ggplot2::theme(
+        axis.title.y = ggplot2::element_blank(),
+        axis.text.y = ggplot2::element_blank(),
+        axis.ticks.y = ggplot2::element_blank(),
+        panel.grid.major = ggplot2::element_blank(),
+        panel.grid.minor = ggplot2::element_blank(),
+        axis.text.x = ggplot2::element_text(size = 12),
+        axis.title = ggplot2::element_text(size = 12),
+        plot.margin = ggplot2::margin(
           t = top_margin,
           r = right_margin,
           b = bottom_margin,

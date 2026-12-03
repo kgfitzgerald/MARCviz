@@ -7,11 +7,11 @@
 \format{
 An object of class \code{"data.frame"} with 180 rows and 5 columns
 \describe{
- \item{k}{Number of studies in the meta-analysis. Here there are 4 meta-analytic datasets here, with k = 10, 20, 50, 100}
- \item{d_j}{Treatment effect estimate in study j}
- \item{se_j}{Standard error for study j}
- \item{w_j}{Meta-analytic weight for study j}
- \item{w_j_perc}{Percent weight allocated to study j}
+\item{k}{Number of studies in the meta-analysis. Here there are 4 meta-analytic datasets here, with k = 10, 20, 50, 100}
+\item{d_j}{Treatment effect estimate in study j}
+\item{se_j}{Standard error for study j}
+\item{w_j}{Meta-analytic weight for study j}
+\item{w_j_perc}{Percent weight allocated to study j}
 }
 }
 \usage{
