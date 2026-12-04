@@ -1,7 +1,7 @@
 # not for export
 marc_kinds <- list(
-  layer = "Layer",
-  scale = "Scale",
+  layer = c("LayerInstance", "Layer"),
+  scale = c("ScaleContinuous", "Scale"),
   theme = c("theme", "ggplot2::theme"),
   labels = c("labels", "ggplot2::labels")
 )
@@ -62,17 +62,19 @@ validate_marc_config <- function(config, call = rlang::caller_env()) {
     )
   }
   
-  purrr::iwalk(marc_config_spec, \(kind, field) {
+  for (field in names(marc_config_spec)) {
+    kind <- marc_config_spec[[field]]
     value <- config[[field]]
+    
     if (!inherits(value, marc_kinds[[kind]])) {
       cli::cli_abort(
-        message = "{.arg {field}} must be a single ggplot2 {kind}, not 
+        message = "`{field}` must be a single ggplot2 {kind}, not 
         {.obj_type_friendly {value}}.",
         class = "marcviz_validate_marc_config_class",
         call = call
       )
     }
-  })
+  }
   
   config
 }
