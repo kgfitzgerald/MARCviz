@@ -7,10 +7,6 @@
 #  and write about scaling up or down using:
 #  https://tidyverse.org/blog/2020/08/taking-control-of-plot-scaling/
 #  and how you could scale to other aspect ratio
-# - is there value in letting people just print out study plot? maybe so if they
-#   want to have the two pieces in a different orientation they don't have to
-#   screenshot the study plot, but instead export study and summary and combine?
-#   if we do, scale_x calculations should be in if statements with plot creation
 
 plot_marc <- function(
     x,
