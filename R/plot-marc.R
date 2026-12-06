@@ -1,8 +1,16 @@
 # TODO:
-# add back "More Certain/Less Certain" and dot annotation
-# add back summary explanation with dynamic CI bounds
-# put warning font size on explanation annotation.
-# lintr
+# -add back "More Certain/Less Certain" and dot annotation
+# -add back summary explanation with dynamic CI bounds
+# -put warning font size on explanation annotation.
+# -lintr
+# -We should determine a definitive "publication-ready" size (e.g. 5x7 inches)
+#  and write about scaling up or down using:
+#  https://tidyverse.org/blog/2020/08/taking-control-of-plot-scaling/
+#  and how you could scale to other aspect ratio
+# - is there value in letting people just print out study plot? maybe so if they
+#   want to have the two pieces in a different orientation they don't have to
+#   screenshot the study plot, but instead export study and summary and combine?
+#   if we do, scale_x calculations should be in if statements with plot creation
 
 plot_marc <- function(
     x,
@@ -12,7 +20,7 @@ plot_marc <- function(
 ) {
   type <- rlang::arg_match(type)
   
-  # Validate `marc_config` again in case user changes parameters after creation
+  # Validate `marc_config` again in case user changes it  after creation
   validate_marc_config(config)
   
   meta_df <- get_meta(x, ..., call = rlang::current_env())
@@ -23,13 +31,13 @@ plot_marc <- function(
       y = .data$w_j_percent,
       size = .data$w_j_percent
     )) +
-    config$left_background +
-    config$right_background +
+    config$background_left +
+    config$background_right +
     config$origin_vline +
     config$origin_hline +
     config$scale_x +
-    config$left_label +
-    config$right_label +
+    config$label_left +
+    config$label_right +
     config$study_point +
     config$study_scale_size +
     config$study_scale_y +
@@ -87,8 +95,8 @@ plot_marc <- function(
       data = summary_df,
       config = config,
       annotations = list(
-        config$left_label,
-        config$right_label,
+        config$label_left,
+        config$label_right,
         config$summary_only_title_label,
         config$summary_only_mean_label,
         config$summary_only_n_label
@@ -266,8 +274,8 @@ get_xlim <- function(plot) {
 
 build_summary_plot <- function(data, config, annotations = list()) {
   ggplot2::ggplot(data, ggplot2::aes(x = .data$summary_d, y = 0)) +
-    config$left_background +
-    config$right_background +
+    config$background_left +
+    config$background_right +
     config$origin_vline +
     annotations +
     config$scale_x +

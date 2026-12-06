@@ -8,12 +8,12 @@ marc_kinds <- list(
 
 # not for export
 marc_config_spec <- c(
-  left_background = "layer",
-  right_background = "layer",
+  background_left = "layer",
+  background_right = "layer",
   origin_vline = "layer",
   origin_hline = "layer",
-  left_label = "layer",
-  right_label = "layer",
+  label_left = "layer",
+  label_right = "layer",
   scale_x = "scale",
   base_theme = "theme",
   study_point = "layer",
@@ -68,7 +68,7 @@ validate_marc_config <- function(config, call = rlang::caller_env()) {
     
     if (!inherits(value, marc_kinds[[kind]])) {
       cli::cli_abort(
-        message = "`{field}` must be a single ggplot2 {kind}, not 
+        message = "{.arg {field}} must be a single ggplot2 {kind}, not 
         {.obj_type_friendly {value}}.",
         class = "marcviz_validate_marc_config_class",
         call = call
@@ -79,13 +79,20 @@ validate_marc_config <- function(config, call = rlang::caller_env()) {
   config
 }
 
+# in notes, mention which layers to change if using odds ratio or other metric.
+
+# thought about this, but i think we keep "background_left/right" and 
+# "label_left/right" because while people can change it, they really shouldnt be
+# altering the MARC plot too much. per the og paper, the x-axis and y-axis being 
+# continuous is on purpose. i think using left/right instead of 
+# negative/positive will help reinforce this. thoughts?
 marc_config <- function(
-    left_background = default_left_background(),
-    right_background = default_right_background(),
+    background_left = default_background_left(),
+    background_right = default_background_right(),
     origin_vline = default_origin_vline(),
     origin_hline = default_origin_hline(),
-    left_label = default_left_label(),
-    right_label = default_right_label(),
+    label_left = default_label_left(),
+    label_right = default_label_right(),
     scale_x = default_scale_x(),
     base_theme = ggplot2::theme_light(),
     
@@ -119,7 +126,7 @@ marc_config <- function(
 }
 
 # no export, just so that left/right has good caller environments on error
-background_rect <- function(
+draw_background <- function(
     xmin,
     xmax,
     ymin,
@@ -153,37 +160,38 @@ background_rect <- function(
   )
 }
 
-#' Default Left and Right Background
-#' @rdname default_left_background
+#' Shaded background regions
+#' @rdname default_background_left
 #' 
 #' @description
-#' Both `default_left_background` and `default_right_background` create
-#' `rect` geom layers, separated at the origin by default, as a visual indicator 
-#' of negative and positive effect size values, respectively. They are wrappers 
-#' around [`annotate()`][ggplot2::annotate] and passed to [`marc_config`] by 
-#' default.
+#' Both `default_background_left` and `default_background_right` create
+#' shaded background regions, separated at the origin by default, as a visual 
+#' indicator of negative (left) and positive (right) effect size values, 
+#' respectively. They are wrappers around [`annotate()`][ggplot2::annotate] and 
+#' passed to [`marc_config`] by default.
 #' 
-#' @param xmin,xmax The horizontal position of the layer. For the left layer, 
-#'   `xmin` defaults to `-Inf` and `xmax` defaults to `0`. For the right layer, 
-#'   `xmin` defaults to `0` and `xmax` defaults to `Inf`.
-#' @param ymin,ymax The vertical position of the layer. Defaults to `-Inf` and 
-#'   `Inf`, respectively, to cover the entire vertical space.
-#' @param alpha A value between 0 and 1 representing the opacity of the 
-#'   background. Lower values correspond to more transparent backgrounds. 
-#'   Defaults to `0.1`.
-#' @param fill Color to fill the layer. Note that the `base_theme` argument 
-#'   in `marc_config` may alter the fill colors. Defaults to `"red"` for the 
-#'   left layer and `"blue"` for the right layer.
-#' @param ... Other arguments passed on to `annotate()`.
+#' @param xmin,xmax Numeric values specifying the lower and upper horizontal 
+#'   bounds of the region. To separate at the origin, `xmin` defaults to `-Inf` 
+#'   and `xmax` defaults to `0` for the left region. For the right region, `xmin` 
+#'   defaults to `0` and `xmax` defaults to `Inf`.
+#' @param ymin,ymax Numeric values specifying the lower and upper vertical 
+#'   bounds of the region Defaults to `-Inf` and `Inf`, respectively, to cover 
+#'   the entire vertical space.
+#' @param alpha A numeric value between `0` and `1` specifying the opacity of
+#'   the background region.
+#' @param fill A string specifying the fill color of the background region Note 
+#'   that the `base_theme` argument in `marc_config` may alter the saturation
+#'   of the fill color.
+#' @param ... Other named arguments passed on to `annotate()`.
 #'
 #' @returns A `rect` geom.
 #' 
 #' @note 
-#' Since the left and right layers are separated at the origin by default, if
-#' the `origin_vline` argument in `marc_config` is manually changed to a 
-#' intercept other than 0, then the left layer's `xmin` and right layer's `xmax`
-#' argument need to match the new intercept to maintain coherent visual 
-#' separation.
+#' By default, `marc_config` will draw the left and right regions separated at 
+#' the origin (x = 0). However, if the `origin_vline` argument is shifted to an 
+#' intercept other than 0, then the left region's `xmax` and right region's 
+#' `xmin` argument need to be adjusted match the new intercept to maintain 
+#' visual separation.
 #' 
 #' Additionally, the `geom` argument is unavailable to ensure the output is 
 #' always a `rect` geom.
@@ -191,14 +199,14 @@ background_rect <- function(
 #' @export
 #'
 #' @examples
-#' # You can customize these layers by using the provided arguments or using 
-#' # other valid arguments passed to `annotate()` via `...`
+#' # Customize these regions by using the provided arguments or using other valid
+#' # arguments passed to `annotate()` via `...`
 #' custom_config <- marc_config(
-#'   left_background = default_left_background(
+#'   background_right = default_background_left(
 #'     fill = "orange",
 #'     color = "red"
 #'   ),
-#'   right_background = default_right_background(
+#'   background_right = default_background_right(
 #'     fill = "green",
 #'     color = "blue"
 #'   )
@@ -207,15 +215,15 @@ background_rect <- function(
 #' # dev: adjust this once adjust mock data
 #' plot_marc(viz_MA_data, custom_config)
 #' 
-#' # If you adjust the `xintercept` argument of `origin_vline`, you can adjust
-#' # the left and right layers to match the new intercept
+#' # Adjust the left and right regions to match different `xintercept` values in 
+#' # `origin_vline`
 #' reposition_config <- marc_config(
-#'   left_background = default_left_background(
+#'   background_left = default_left_background(
 #'     xmax = 1,
 #'     fill = "orange",
 #'     color = "red"
 #'   ),
-#'   right_background = default_right_background(
+#'   background_right = default_right_background(
 #'     xmin = 1,
 #'     fill = "green",
 #'     color = "blue"
@@ -226,8 +234,8 @@ background_rect <- function(
 #' )
 #' 
 #' # dev: adjust!
-#' plot_marc(viz_MA_data, reposition_config)
-default_left_background <- function(
+#' plot_marc(viz_MA_data, config = reposition_config)
+default_background_left <- function(
     xmin = -Inf,
     xmax = 0,
     ymin = -Inf,
@@ -236,7 +244,7 @@ default_left_background <- function(
     fill = "red",
     ...
 ) {
-  background_rect(
+  draw_background(
     xmin = xmin,
     xmax = xmax,
     ymin = ymin,
@@ -247,9 +255,9 @@ default_left_background <- function(
   )
 }
 
-#' @rdname default_left_background
+#' @rdname default_background_left
 #' @export
-default_right_background <- function(
+default_background_right <- function(
     xmin = 0,
     xmax = Inf,
     ymin = -Inf,
@@ -258,7 +266,7 @@ default_right_background <- function(
     fill = "blue",
     ...
 ) {
-  background_rect(
+  draw_background(
     xmin = xmin,
     xmax = xmax,
     ymin = ymin,
@@ -290,22 +298,23 @@ default_origin_hline <- function(
   )
 }
 
-# note: in docs, this recommended npcy for 7x5in. adjust as needed
-default_left_label <- function(
-    label = "Decreasing Scores (SMD < 0)",
-    npcx = 0.25,
-    npcy = 0.015,
-    hjust = "center",
-    ...
+draw_label <- function(
+    label,
+    npcx,
+    npcy,
+    hjust,
+    ...,
+    call = rlang::caller_env()
 ) {
   reserved <- intersect(...names(), "geom")
   if (length(reserved) > 0) {
     cli::cli_abort(
       message = c(
-        "Can't supply {.arg {reserved}} to {.fn default_left_label}.",
+        "Can't supply {.arg {reserved}} in {.arg ...}.",
         "i" = "{.arg geom} for {.fn ggpp::annotate} is set internally."
       ),
-      class = "marcviz_left_label_reserved_arg"
+      class = "marcviz_label_reserved_arg",
+      call = call
     )
   }
   
@@ -319,26 +328,102 @@ default_left_label <- function(
   )
 }
 
-default_right_label <- function(
+# inherit NPC explanation in @details section?
+
+#' Effect size magnitude annotations
+#' @rdname default_label_left
+#' 
+#' @description
+#' Both `default_label_left` and `default_label_right` create labels as a visual 
+#' guide for the negative (left) and positive (right) effect size values. They 
+#' are wrappers around [`annotate()`][ggpp::annotate()] from the [`ggpp`] 
+#' package and passed to [`marc_config`] by default.
+#'
+#' @param label A string specifying the text to be displayed in the label.
+#' @param npcx A numeric value in NPC specifying the horizontal position of the 
+#'   label. See `Details` for more information.
+#' @param npcy A numeric value in NPC specifying the vertical position of the 
+#'   label.
+#' @param hjust Either a string (`"top"`, `"middle"`, `"bottom"`, `"left"`, 
+#'   `"center"`, or `"right"`) or a number between `0` and `1` specifying the 
+#'   horizontal justification of the label.
+#' @param ... Other named arguments passed on to `annotate()`.
+#'
+#' @returns A `label_npc` geom.
+#' 
+#' @details
+#' Normalized Parent Coordinates (NPC) position child elements relative to their 
+#' parent element (e.g. the ggplot) on a 0 to 1 scale. For example, (0, 0) 
+#' represents the bottom left corner and (1, 1) represents the top right corner 
+#' of the plot. This differs from `ggplot2` functions like 
+#' [`annotate`][ggplot2::annotate()] in that the coordinate system is not drawn 
+#' in units based on the input data. That means (0, 0) always represents the 
+#' bottom left corner of the parent plot, no matter what the input data is.
+#' 
+#' @note
+#' In combination with the defaults for `scale_x` in `marc_config`, the default 
+#' `npcx` values for these annotations will ensure that these annotations are 
+#' always centered horizontally in their respective regions. However, if the 
+#' `limits` of `scale_x` are altered to be asymmetric (i.e. either the negative 
+#' or positive region is larger), then these annotations will not be 
+#' horizontally centered within each region. This is because they are drawn in 
+#' NPC and not in units based on the input data. In this case, adjust the values 
+#' of `npcx` to shift the annotations to their proper positions.
+#' 
+#' Similarly, the defaults for `scale_y` in `marc_config` and the default `npcy` 
+#' values for these annotations will provide an even amount of white space 
+#' between the x-axis and bottom border of the plot (where applicable) for an 
+#' output of 5x7 inches. Adjusting the `limits` or `expand` arguments of 
+#' `scale_y` may cause an uneven amount of white space for similar reasons as 
+#' for `scale_x`, requiring adjustments to the values of `npcy`.
+#' 
+#' Additionally, the `label` argument accepts data frames, ggplots, and grobs 
+#' as valid inputs as part of the `ggpp` package, but these have not been 
+#' thoroughly tested in `MARCviz`.
+#' 
+#' @family NPC annotations
+#' 
+#' @seealso For NPC interactions: [`default_scale_x`], [`default_scale_y`]
+#' 
+#' @export
+#'
+#' @examples
+#' # Change the label text for {some other ES metric}
+#' # TODO
+#' 
+#' # Adjust the background colors of the labels
+#' label_config <- marc_config(
+#'   label_left = default_label_left(fill = "pink")
+#'   label_right = default_label_right(fill = "lightblue")
+#' )
+#' 
+#' plot_marc(viz_MA_data, config = label_config)
+default_label_left <- function(
+    label = "Decreasing Scores (SMD < 0)",
+    npcx = 0.25,
+    npcy = 0.015,
+    hjust = "center",
+    ...
+) {
+  draw_label(
+    label = label,
+    npcx = npcx,
+    npcy = npcy,
+    hjust = hjust,
+    ...
+  )
+}
+
+#' @rdname default_label_left
+#' @export
+default_label_right <- function(
     label = "Increasing Scores (SMD > 0)",
     npcx = 0.75,
     npcy = 0.015,
     hjust = "center",
     ...
 ) {
-  reserved <- intersect(...names(), "geom")
-  if (length(reserved) > 0) {
-    cli::cli_abort(
-      message = c(
-        "Can't supply {.arg {reserved}} to {.fn default_right_label}.",
-        "i" = "{.arg geom} for {.fn ggpp::annotate} is set internally."
-      ),
-      class = "marcviz_right_label_reserved_arg"
-    )
-  }
-  
-  ggpp::annotate(
-    geom = "label_npc",
+  draw_label(
     label = label,
     npcx = npcx,
     npcy = npcy,
